@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AutoCV — AI-Powered CV Builder</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Syne:wght@700;800&family=JetBrains+Mono:wght@400;500&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+
+    <div class="app" id="app">
+
+      <!-- ── Title bar ──────────────────────────────────── -->
+      <div class="title-bar">
+        <div class="title-bar-left">
+          <div class="window-dots">
+            <span class="dot red"></span>
+            <span class="dot yellow"></span>
+            <span class="dot green"></span>
+          </div>
+          <span class="title-file" id="titleFile">untitled-cv.pdf</span>
+        </div>
+        <div class="title-bar-center">
+          <a href="https://devfolio-os.vercel.app" class="app-logo" target="_blank">
+            <div class="logo-icon">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/>
+                <line x1="16" y1="13" x2="8" y2="13"/>
+                <line x1="16" y1="17" x2="8" y2="17"/>
+              </svg>
+            </div>
+            Auto<span class="logo-accent">CV</span>
+          </a>
+        </div>
+        <div class="title-bar-right">
+          <a href="https://devfolio-os.vercel.app" class="title-icon-btn" title="Back to portfolio" target="_blank">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+              <polyline points="9 22 9 12 15 12 15 22"/>
+            </svg>
+          </a>
+        </div>
+      </div>
+
+      <!-- ── Toolbar ────────────────────────────────────── -->
+      <div class="toolbar">
+        <div class="toolbar-left">
+
+          <!-- Template selector -->
+          <div class="toolbar-group">
+            <label class="toolbar-label">Template</label>
+            <select id="templateSelect" class="toolbar-select">
+              <option value="classic">Classic</option>
+              <option value="modern">Modern</option>
+              <option value="minimal">Minimal</option>
+              <option value="executive">Executive</option>
+            </select>
+          </div>
+
+          <div class="toolbar-sep"></div>
+
+          <!-- Tone selector -->
+          <div class="toolbar-group">
+            <label class="toolbar-label">Tone</label>
+            <select id="toneSelect" class="toolbar-select">
+              <option value="professional">Professional</option>
+              <option value="creative">Creative</option>
+              <option value="technical">Technical</option>
+              <option value="executive">Executive</option>
+            </select>
+          </div>
+
+          <div class="toolbar-sep"></div>
+
+          <!-- Generate button -->
+          <button class="toolbar-btn primary" id="generateBtn" disabled>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+            </svg>
+            <span class="btn-label">Build CV</span>
+            <span class="btn-loading" aria-hidden="true">
+              <span class="ld"></span><span class="ld"></span><span class="ld"></span>
+            </span>
+          </button>
+
+          <!-- Refine button (shown after first generation) -->
+          <button class="toolbar-btn secondary" id="refineBtn" style="display:none">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+            </svg>
+            Refine
+          </button>
+
+        </div>
+
+        <div class="toolbar-right">
+          <!-- Download PDF -->
+          <button class="toolbar-btn ghost" id="downloadBtn" disabled title="Download as PDF">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            Download PDF
+          </button>
+
+          <!-- Copy HTML -->
+          <button class="toolbar-btn ghost" id="copyBtn" disabled title="Copy HTML">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="9" y="9" width="13" height="13" rx="2"/>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+            </svg>
+            Copy HTML
+          </button>
+        </div>
+      </div>
+
+      <!-- ── Main: two panels ───────────────────────────── -->
+      <main class="main">
+
+        <!-- ── LEFT: Input panel ─────────────────────────── -->
+        <aside class="input-panel" id="inputPanel">
+          <div class="input-scroll">
+
+            <div class="panel-intro">
+              <h1 class="panel-title">Your experience</h1>
+              <p class="panel-sub">Paste your raw experience, skills, and background. Claude restructures it into a polished, ATS-friendly CV.</p>
+            </div>
+
+            <!-- Raw experience input -->
+            <div class="field-group">
+              <label class="field-label" for="rawInput">
+                Raw experience
+                <span class="field-req">*</span>
+              </label>
+              <textarea
+                id="rawInput"
+                class="field-textarea main-input"
+                rows="12"
+                placeholder="Paste anything — old CV, LinkedIn bio, bullet points, paragraphs. Don't worry about formatting.
+
+Example:
+Sobi Mohamed, software developer from Yaoundé Cameroon. I build AI-powered web apps using HTML CSS JavaScript and the Claude API. Self taught. Made a portfolio site, a chat assistant, and a prompt comparison tool. Interested in freelance work..."
+              ></textarea>
+              <span class="field-hint">The more detail you provide, the better the output.</span>
+            </div>
+
+            <!-- Target role -->
+            <div class="field-group">
+              <label class="field-label" for="targetRole">
+                Target role / industry
+              </label>
+              <input
+                type="text"
+                id="targetRole"
+                class="field-input"
+                placeholder="e.g. Frontend Developer, AI Engineer, Freelance Developer"
+                autocomplete="off"
+              />
+              <span class="field-hint">Claude tailors the language to match this role.</span>
+            </div>
+
+            <!-- Key skills -->
+            <div class="field-group">
+              <label class="field-label" for="keySkills">
+                Key skills to highlight
+              </label>
+              <input
+                type="text"
+                id="keySkills"
+                class="field-input"
+                placeholder="e.g. Claude API, JavaScript, Tailwind, Node.js"
+                autocomplete="off"
+              />
+              <span class="field-hint">Comma-separated. These will be prominently featured.</span>
+            </div>
+
+            <!-- Refine instruction (hidden until first generation) -->
+            <div class="field-group refine-group" id="refineGroup" style="display:none">
+              <label class="field-label" for="refineInput">
+                Refinement instructions
+              </label>
+              <textarea
+                id="refineInput"
+                class="field-textarea"
+                rows="3"
+                placeholder="e.g. Make the summary more confident, add more detail to the projects section, shorten the skills list..."
+              ></textarea>
+            </div>
+
+            <!-- ATS options -->
+            <div class="field-group">
+              <label class="field-label">Options</label>
+              <div class="options-list">
+                <label class="option-item">
+                  <input type="checkbox" id="atsOpt" checked />
+                  <span class="opt-box"></span>
+                  <div class="opt-text">
+                    <span class="opt-label">ATS-friendly format</span>
+                    <span class="opt-desc">Optimised for applicant tracking systems</span>
+                  </div>
+                </label>
+                <label class="option-item">
+                  <input type="checkbox" id="summaryOpt" checked />
+                  <span class="opt-box"></span>
+                  <div class="opt-text">
+                    <span class="opt-label">Include professional summary</span>
+                    <span class="opt-desc">2–3 sentence career overview at the top</span>
+                  </div>
+                </label>
+                <label class="option-item">
+                  <input type="checkbox" id="bulletOpt" checked />
+                  <span class="opt-box"></span>
+                  <div class="opt-text">
+                    <span class="opt-label">Use action verb bullets</span>
+                    <span class="opt-desc">Each achievement starts with a strong verb</span>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+          </div>
+        </aside>
+
+        <!-- ── Panel divider ─────────────────────────────── -->
+        <div class="panel-divider"></div>
+
+        <!-- ── RIGHT: Preview panel ──────────────────────── -->
+        <section class="preview-panel" id="previewPanel">
+
+          <!-- Paper canvas area -->
+          <div class="paper-area" id="paperArea">
+
+            <!-- Empty state -->
+            <div class="paper-empty" id="paperEmpty">
+              <div class="empty-icon">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                  <polyline points="14 2 14 8 20 8"/>
+                  <line x1="16" y1="13" x2="8" y2="13"/>
+                  <line x1="16" y1="17" x2="8" y2="17"/>
+                  <polyline points="10 9 9 9 8 9"/>
+                </svg>
+              </div>
+              <h2 class="empty-title">Your CV will appear here</h2>
+              <p class="empty-sub">Paste your experience on the left and click <strong>Build CV</strong> — Claude will produce a polished, ATS-ready résumé in seconds.</p>
+              <div class="empty-features">
+                <span class="empty-feat">✦ Professional formatting</span>
+                <span class="empty-feat">✦ ATS-optimised</span>
+                <span class="empty-feat">✦ Download as PDF</span>
+              </div>
+            </div>
+
+            <!-- Generating state -->
+            <div class="paper-generating" id="paperGenerating" style="display:none">
+              <div class="gen-ring">
+                <div class="ring-spin"></div>
+                <div class="ring-icon">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                    <polyline points="14 2 14 8 20 8"/>
+                  </svg>
+                </div>
+              </div>
+              <p class="gen-label">Building your CV...</p>
+              <div class="gen-steps" id="genSteps">
+                <div class="gen-step" id="gs1">Analysing your experience</div>
+                <div class="gen-step" id="gs2">Structuring sections</div>
+                <div class="gen-step" id="gs3">Writing polished copy</div>
+                <div class="gen-step" id="gs4">Applying formatting</div>
+              </div>
+            </div>
+
+            <!-- Paper (CV output) -->
+            <div class="paper" id="paper" style="display:none">
+              <div class="paper-content" id="paperContent">
+                <!-- CV HTML injected here by app.js -->
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Status bar -->
+          <div class="preview-status-bar">
+            <span class="status-info" id="statusInfo">Ready</span>
+            <div class="status-right">
+              <span class="status-item" id="wordCount"></span>
+              <span class="status-sep" id="statusSep" style="display:none">·</span>
+              <span class="status-item">A4 · PDF</span>
+            </div>
+          </div>
+
+        </section>
+
+      </main>
+
+    </div><!-- /app -->
+
+    <script src="./app.js"></script>
+  </body>
+</html>
