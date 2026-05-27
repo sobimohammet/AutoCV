@@ -1,0 +1,9 @@
+{
+  "name": "autocv",
+  "version": "1.0.0",
+  "description": "AI-powered CV builder — paste raw experience, Claude produces a polished résumé",
+  "license": "MIT",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.39.0"
+  }
+}
